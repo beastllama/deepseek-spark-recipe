@@ -1,0 +1,65 @@
+--- a/zig/src/families/dsv41/lanes.zig
++++ b/zig/src/families/dsv41/lanes.zig
+@@ -377,6 +377,47 @@
+     end: usize = 0, // the extent end of the stream that kept it (placement holds [base, end) back while room allows)
+ };
+ 
++/// A backed snapshot restores from its independent buffer on both ranks even at its
++/// old base. If restoring there would split a free gap, use its left edge. This
++/// joins the two remainders without moving any live extent or changing its size.
++/// The caller has already checked that [base, base + size) fits and is aligned.
++fn backedEdge(live: []const [2]usize, snaps: []const *Snap, base: usize, size: usize, cap: usize) usize {
++    if (base == 0 or base + size == cap) return base;
++    for (snaps) |sn| if (!sn.backed) return base;
++    var left: usize = 0;
++    for (live) |extent| {
++        if (extent[0] == base + size) return base;
++        if (extent[1] <= base) left = @max(left, extent[1]);
++    }
++    return std.mem.alignForward(usize, left, model.chunk_rows);
++}
++
++test "backed restore joins both remainders without shifting another stream" {
++    const c = model.chunk_rows;
++    const expect = std.testing.expectEqual;
++    const live = [_][2]usize{ .{ 272 * c, 345 * c }, .{ 0, 73 * c } };
++    var sn: Snap = .{ .id = 1, .at = 48 * c + 128, .base = 136 * c, .buf = undefined, .backed = true };
++    const old = live ++ [_][2]usize{.{ sn.base, sn.base + 73 * c }};
++    try expect(@as(?usize, null), place(&old, 82 * c, 384 * c));
++    const b = backedEdge(&live, &.{&sn}, sn.base, 73 * c, 384 * c);
++    try expect(73 * c, b);
++    const new = live ++ [_][2]usize{.{ b, b + 73 * c }};
++    try expect(@as(?usize, 146 * c), place(&new, 82 * c, 384 * c));
++    try expect(136 * c, sn.base);
++    try expect(48 * c + 128, sn.at);
++}
++
++test "backed restore respects existing edges and resident-only snapshots" {
++    const c = model.chunk_rows;
++    const expect = std.testing.expectEqual;
++    const live = [_][2]usize{.{ 9 * c, 10 * c }};
++    try expect(6 * c, backedEdge(&live, &.{}, 6 * c, 3 * c, 16 * c));
++    try expect(13 * c, backedEdge(&live, &.{}, 13 * c, 3 * c, 16 * c));
++    try expect(10 * c, backedEdge(&live, &.{}, 11 * c, 3 * c, 16 * c));
++    var legacy: Snap = .{ .id = 2, .at = c, .base = 0, .buf = undefined };
++    try expect(3 * c, backedEdge(&live, &.{&legacy}, 3 * c, 3 * c, 16 * c));
++}
++
+ /// Kept states this long or longer say so in the log when they go stale (their prompts then run again from 0).
+ const note_rows = 32 * model.chunk_rows;
+ 
+@@ -682,7 +723,13 @@
+             const sn = kept.?;
+             if (!clashes(taken[0..nt], sn.base, sn.base + sn.at) and !self.moveKeepsSource(taken[0..nt], size, sn)) return error.FillBusy;
+         }
+-        const base = if (kept != null and !moved) kept.?.base else try self.placeKept(taken[0..nt], size, kept);
++        var base = if (kept != null and !moved) kept.?.base else try self.placeKept(taken[0..nt], size, kept);
++        if (kept) |sn| {
++            if (!moved and sn.backed) {
++                base = backedEdge(taken[0..nt], self.snaps.items, base, size, m.pool_cap);
++                moved = base != sn.base;
++            }
++        }
+         if (kept) |sn| if (moved and sn.stale and !sn.backed) { // legacy resident-only state lost its rows
+             if (sn.at >= note_rows) std.log.info("dsv41: the kept state of {d} tokens at {d} found no room to move to ({d} positions); the prompt runs from 0", .{ sn.at, sn.base, size });
+             kept = null;

@@ -1,0 +1,103 @@
+{
+  "matched_pairs": 1,
+  "original_then_selected": true,
+  "inputs_and_output_digests_equal": true,
+  "requests": {
+    "A": {
+      "prompt": 222097,
+      "cached": 0,
+      "completionTokens": 571,
+      "original": {
+        "queue_ms": 0.334,
+        "ttftContentMs": 100947.98,
+        "totalMs": 122514.51,
+        "maxStreamEventGapMs": 1295,
+        "contiguity": 0
+      },
+      "selected": {
+        "queue_ms": 0.136,
+        "ttftContentMs": 100190.13,
+        "totalMs": 122069.42,
+        "maxStreamEventGapMs": 940.76,
+        "contiguity": 0
+      }
+    },
+    "B": {
+      "prompt": 236419,
+      "cached": 0,
+      "completionTokens": 86,
+      "original": {
+        "queue_ms": 8.762,
+        "ttftContentMs": 110438.67,
+        "totalMs": 110488.24,
+        "maxStreamEventGapMs": 53.75,
+        "contiguity": 0
+      },
+      "selected": {
+        "queue_ms": 0.967,
+        "ttftContentMs": 108975.35,
+        "totalMs": 109027.94,
+        "maxStreamEventGapMs": 58.16,
+        "contiguity": 0
+      }
+    },
+    "R": {
+      "prompt": 236561,
+      "cached": 235520,
+      "completionTokens": 557,
+      "original": {
+        "queue_ms": 0.103,
+        "ttftContentMs": 1749.29,
+        "totalMs": 5721.78,
+        "maxStreamEventGapMs": 57.87,
+        "contiguity": 0
+      },
+      "selected": {
+        "queue_ms": 0.329,
+        "ttftContentMs": 2729.29,
+        "totalMs": 6924.74,
+        "maxStreamEventGapMs": 901.04,
+        "contiguity": 0
+      }
+    },
+    "Q": {
+      "prompt": 236686,
+      "cached": 235520,
+      "completionTokens": 53,
+      "original": {
+        "queue_ms": 4268.163,
+        "ttftContentMs": 5961.49,
+        "totalMs": 6069.23,
+        "maxStreamEventGapMs": 54.48,
+        "contiguity": 5
+      },
+      "selected": {
+        "queue_ms": 29.949,
+        "ttftContentMs": 1930.88,
+        "totalMs": 2152.13,
+        "maxStreamEventGapMs": 82.3,
+        "contiguity": 0
+      }
+    }
+  },
+  "original_block": {
+    "observed": true,
+    "pool": 786432,
+    "wanted": 270336,
+    "reserved": 270336,
+    "free": 516096,
+    "largest": 260096,
+    "live": 1
+  },
+  "wave_ms": [
+    7202.095,
+    6930.608
+  ],
+  "fixture_ms": [
+    214498,
+    212832
+  ],
+  "label": "December 4, 2026 one matched SparkDash comparison on two DGX Sparks",
+  "fixture_version": "SparkDash 2.91.0 with local admission-edge-v1 collector",
+  "patch_sha256": "c686d86543391e18332647dc9cd85c845fdfd2a44ab55db0b43dfdcc97548c23"
+}
