@@ -68,3 +68,7 @@ The v0.3.0 recency core is `8210b249…` and its 1,117-file closure is `aa0f3dcd
 | modified | `zig/src/server/tokens.zig` |
 | modified | `zig/src/server/tool_stream.zig` |
 | added | `zig/tests/server/pressure_serve.zig` |
+
+## December 4 backed KV restore placement
+
+[The edge restore patch](kv-backed-restore-edge.patch) modifies only `zig/src/families/dsv41/lanes.zig` on the [bounded-short source](../BOUNDED-SHORT-ADMISSION.md#reproduce-the-change). It keeps the base TensorFold and TP2 notices and changes neither kernel sources nor the rank wire format. [Patch scope and verification](../KV-RESTORE-EDGE.md)
